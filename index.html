@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPA | Tempo de Recuperação do Feixe</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color-scheme:dark}body{margin:0;background:#eef2f6;color:#1c2937;min-height:100vh;display:grid;place-items:center;padding:18px;box-sizing:border-box}.card{width:min(100%,480px);background:white;border-radius:16px;padding:26px;box-shadow:0 8px 30px #1c29371c;box-sizing:border-box}h1{font-size:1.45rem;margin:0 0 8px}p{color:#536273;line-height:1.4}label{display:block;font-weight:700;margin:18px 0 6px}input{width:100%;padding:12px;border:1px solid #aebaca;border-radius:8px;font-size:1.2rem;box-sizing:border-box;background:white;color:#182735}button{border:0;border-radius:8px;padding:12px 16px;font-size:1rem;font-weight:700;cursor:pointer}#calcular{background:#0866b5;color:white;width:100%;margin-top:20px}#copiar{background:#dcecfb;color:#064e89;margin-top:12px}#resultado{margin-top:20px;padding:18px;background:#e8f5ec;border-radius:10px;text-align:center}#tempo{font-size:2rem;font-weight:800;color:#145c30;margin:8px 0}#erro{color:#b42318;font-weight:700;margin-top:12px}small{display:block;margin-top:18px;color:#596779;line-height:1.4}body{background:#121a24;color:#e9f0f8}.card{background:#202c39}p,small{color:#c2cfdb}#resultado{background:#153a2b}#tempo{color:#9ee4b5}#copiar{background:#284d6a;color:#fff}
+</style>
+</head>
+<body><main class="card">
+<h1 style="text-align:center;">Calculadora - Tempo sem Feixe</h1>
+<p style="text-align:center;">
+Verifique no gráfico de bloqueio gamma, os horários da queda e do retorno do feixe, incluindo os segundos.
+</p><p style="text-align:center;"><a href="https://archiver-viewer.lnls.br/?pvConfig=A4NwvAggygtA4gGwPYCMCkBmCBZACjKAVwFtiBDAJwE9MIIFLi4zSyoALQgFy4FMKY2JADsA+qIoBzFGQAUAJgwAGADQACeQFZ1Adm1qAjADolASgBkAMwpJiYeUvkA2GAfmuMAFSUAOWpoNaNyMfJwMALXMuJHtHFzcPTwMlf0CsYNCI8wpeS1itGCUDGGUk+SCUrE15Ix0dJXCgA" target="_blank" rel="noopener noreferrer" style="color:#4da6ff;text-decoration:underline;">Archiver</a></p>
+<label for="queda">Horário da queda</label><input id="queda" type="time" step="1" value="06:16:30" required>
+<label for="retorno">Horário do retorno</label><input id="retorno" type="time" step="1" value="07:01:30" required>
+<button id="calcular" type="button">Clique aqui</button>
+<div id="erro" role="alert" hidden></div>
+<section id="resultado" aria-live="polite" hidden><div>Tempo total de recuperação</div><div id="tempo"></div><div id="extenso"></div><button id="copiar" type="button">Copiar resultado</button><div id="copiado" aria-live="polite"></div></section>
+<small>Se o horário de retorno for anterior ao da queda, o cálculo considera que o retorno ocorreu no dia seguinte. Intervalo máximo: 24 horas. Funciona sem internet.</small>
+</main><script>
+(function(){'use strict';const q=document.getElementById('queda'),r=document.getElementById('retorno'),erro=document.getElementById('erro'),res=document.getElementById('resultado'),tempo=document.getElementById('tempo'),ext=document.getElementById('extenso'),copiado=document.getElementById('copiado');let texto='';function segundos(v){if(!/^\d{2}:\d{2}(?::\d{2})?$/.test(v))return null;const p=v.split(':').map(Number);if(p[0]>23||p[1]>59||(p[2]||0)>59)return null;return p[0]*3600+p[1]*60+(p[2]||0)}function pad(n){return String(n).padStart(2,'0')}document.getElementById('calcular').addEventListener('click',function(){erro.hidden=true;res.hidden=true;copiado.textContent='';const a=segundos(q.value),b=segundos(r.value);if(a===null||b===null){erro.textContent='Preencha os dois horários corretamente.';erro.hidden=false;return}let d=b-a;if(d<0)d+=86400;const h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=d%60;texto=`${pad(h)}:${pad(m)}:${pad(s)}`;tempo.textContent=texto;res.hidden=false});document.getElementById('copiar').addEventListener('click',async function(){const t = 'Tempo de recuperação: ' + texto.replace(':', 'h').replace(':', 'm') + 's';try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t)}else{const e=document.createElement('textarea');e.value=t;document.body.appendChild(e);e.select();if(!document.execCommand('copy'))throw Error('copy');e.remove()}copiado.textContent='Resultado copiado!'}catch(e){copiado.textContent='Selecione e copie o resultado acima.'}});document.getElementById('calcular').click()})();
+</script></body></html>
